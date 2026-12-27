@@ -9,12 +9,16 @@ public class MainActivity extends Activity {
     w.getSettings().setDomStorageEnabled(true);
     w.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-        startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); return true; }
+        try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception e) {}
+        return true; }
     });
     w.setWebChromeClient(new WebChromeClient() {
       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
         if (pick != null) pick.onReceiveValue(null);
-        pick = cb; startActivityForResult(p.createIntent(), 1); return true; }
+        pick = cb;
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+        try { startActivityForResult(i, 1); } catch (Exception e) { pick = null; return false; }
+        return true; }
     });
     setContentView(w);
     w.loadUrl("file:///android_asset/index.html");
