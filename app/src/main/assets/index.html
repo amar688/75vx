@@ -1,0 +1,92 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;font-family:sans-serif;color:#f4fffb;background:linear-gradient(160deg,#050908 45%,#2d6b57);min-height:100vh}
+header{padding:16px;border-top:6px solid;border-image:linear-gradient(90deg,#3fa58c,#e0e3aa) 1;font-size:22px;font-weight:bold}
+main{padding:12px}.card{background:#0d1a16;border:1px solid #2d6b57;border-radius:14px;padding:12px;margin-bottom:10px}
+button{background:#9adbb5;color:#0b2018;border:0;border-radius:10px;padding:9px 13px;margin:3px;font-weight:bold}
+button.g{background:#1d332c;color:#cdefd9}button.r{background:#5a2428;color:#ffd9dc}
+input,textarea{width:100%;box-sizing:border-box;background:#06100d;color:#fff;border:1px solid #2d6b57;border-radius:10px;padding:10px;margin:4px 0}
+textarea{height:52vh;direction:ltr;font-family:monospace}.p{direction:ltr;text-align:left;word-break:break-all}
+</style>
+<header>Noel <small>by 75vx</small></header><main id="m"></main>
+<script>
+const $=id=>document.getElementById(id), m=$('m');
+let cfg=JSON.parse(localStorage.getItem('cfg')||'null'), files={}, branch='main', tab='test', head, baseTree;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,method,body){
+  const r=await fetch('https://api.github.com/repos/'+cfg.repo+path,{method:method||'GET',cache:'no-store',
+    headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+  if(!r.ok) throw new Error(r.status+' '+(await r.json().catch(()=>({}))).message);
+  return r.json();
+}
+const run=f=>async(...a)=>{try{await f(...a)}catch(e){alert('خطأ: '+e.message)}};
+function login(){
+  m.innerHTML=`<div class="card">المستودع<input id="repo" class="p" value="amar688/75vx">مفتاح GitHub<input id="tok" type="password"><button id="go">دخول</button></div>`;
+  $('go').onclick=()=>{cfg={repo:$('repo').value.trim(),token:$('tok').value.trim()};localStorage.setItem('cfg',JSON.stringify(cfg));load()};
+}
+const load=run(async()=>{
+  m.textContent='جاري التحميل…';
+  try{
+    branch=(await api('')).default_branch;
+    head=(await api('/git/ref/heads/'+branch)).object.sha;
+    baseTree=(await api('/git/commits/'+head)).tree.sha;
+    files={};(await api('/git/trees/'+baseTree+'?recursive=1')).tree.filter(t=>t.type=='blob').forEach(t=>files[t.path]=t.sha);
+  }catch(e){login();throw e}
+  list();
+});
+async function commit(changes,msg){
+  const tree=await api('/git/trees','POST',{base_tree:baseTree,tree:Object.entries(changes).map(([path,sha])=>({path,mode:'100644',type:'blob',sha}))});
+  const c=await api('/git/commits','POST',{message:msg,tree:tree.sha,parents:[head]});
+  await api('/git/refs/heads/'+branch,'PATCH',{sha:c.sha});
+  await load();
+}
+const blob=async b64=>(await api('/git/blobs','POST',{content:b64,encoding:'base64'})).sha;
+const enc=s=>btoa(Array.from(new TextEncoder().encode(s),c=>String.fromCharCode(c)).join(''));
+const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const inTab=p=>tab=='test'?p.startsWith('test/'):/^(lonacord|static)\//.test(p);
+function list(){
+  const names=Object.keys(files).filter(inTab).sort();
+  m.innerHTML=`<button id="t" class="${tab=='test'?'':'g'}">التجربة</button><button id="l" class="${tab=='live'?'':'g'}">المنشور</button>
+  <button class="g" id="rf">تحديث القائمة</button><button class="g" id="out">خروج</button>
+  <div class="card">${tab=='test'?`<b>إضافة ملف للتجربة</b><input id="path" class="p" value="static/lonacord/manager.apk"><input type="file" id="f"><button id="up">رفع</button><button id="new" class="g">ملف نصي جديد</button><button id="pub">نشر كل التجربة</button>`
+  :`<b>حالة التطبيق</b> (ما يقرأها Noel للحين)<br><button id="on">تشغيل</button><button id="off" class="r">إيقاف</button>`}</div>
+  ${names.map((p,i)=>`<div class="card"><div class="p">${esc(p)}</div><button data-a="open" data-i="${i}">${/\.(json|txt|js|md|html)$/.test(p)?'تعديل':'تنزيل وتجربة'}</button>${tab=='test'?`<button data-a="pub" data-i="${i}">نشر</button>`:''}<button class="r" data-a="del" data-i="${i}">حذف</button></div>`).join('')||'<div class="card">ما فيه ملفات</div>'}`;
+  $('t').onclick=()=>{tab='test';list()};$('l').onclick=()=>{tab='live';list()};$('rf').onclick=load;
+  $('out').onclick=()=>{localStorage.removeItem('cfg');login()};
+  if(tab=='test'){
+    $('up').onclick=run(async()=>{
+      const file=$('f').files[0], path=$('path').value.trim().replace(/^\/+/,'');
+      if(!file||!path) return alert('اختر ملف واكتب مساره');
+      $('up').textContent='جاري الرفع…';
+      const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]||'');r.onerror=no;r.readAsDataURL(file)});
+      await commit({['test/'+path]:await blob(b64)},'test: '+path);
+    });
+    $('new').onclick=()=>{const p=prompt('مسار الملف','lonacord/news.json');if(p)edit('test/'+p,'')};
+    $('pub').onclick=run(async()=>{
+      if(!names.length||!confirm('تنشر '+names.length+' ملف للمستخدمين؟'))return;
+      await commit(Object.fromEntries(names.map(p=>[p.slice(5),files[p]])),'publish all');
+    });
+  }else for(const [id,on] of [['on',true],['off',false]]) $(id).onclick=run(async()=>{
+    const message=on?'':prompt('رسالة الإيقاف','التطبيق متوقف مؤقتاً');
+    if(message===null)return;
+    await commit({'lonacord/app.json':await blob(enc(JSON.stringify({enabled:on,message})))},on?'app on':'app off');
+    alert('انحفظ');
+  });
+  m.querySelectorAll('[data-a]').forEach(b=>b.onclick=run(async()=>{
+    const p=names[b.dataset.i], a=b.dataset.a;
+    if(a=='del'){if(confirm('حذف '+p+'؟'))await commit({[p]:null},'delete '+p)}
+    else if(a=='pub'){if(confirm('نشر '+p+'؟'))await commit({[p.slice(5)]:files[p]},'publish '+p)}
+    else if(/\.(json|txt|js|md|html)$/.test(p)) edit(p,dec((await api('/git/blobs/'+files[p])).content));
+    else location.href=`https://raw.githubusercontent.com/${cfg.repo}/${head}/${p.split('/').map(encodeURIComponent).join('/')}`;
+  }));
+}
+function edit(path,text){
+  m.innerHTML=`<div class="card"><div class="p">${esc(path)}</div><textarea id="x"></textarea><button id="s">حفظ</button><button id="c" class="g">رجوع</button></div>`;
+  $('x').value=text;$('c').onclick=list;
+  $('s').onclick=run(async()=>{
+    if(path.endsWith('.json')) JSON.parse($('x').value);
+    await commit({[path]:await blob(enc($('x').value))},'edit '+path);
+  });
+}
+cfg?load():login();
+</script>

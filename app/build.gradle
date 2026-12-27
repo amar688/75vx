@@ -1,0 +1,6 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'dev.vx75.noel'
+  compileSdk 34
+  defaultConfig { applicationId 'dev.vx75.noel'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+}
