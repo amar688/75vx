@@ -14,13 +14,27 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - run: |
-          if [ -n "$KS" ]; then echo "$KS" | base64 -d > ks.p12; fi
-          gradle assembleDebug --no-daemon
+      - name: Build APKs
+        run: |
+          export KS_PASS="$(printf %s "$KS_PASS" | tr -d '[:space:]')"
+          if [ -n "$KS" ]; then
+            if printf %s "$KS" | tr -d '[:space:]' | base64 -d > ks.p12 && keytool -list -keystore ks.p12 -storetype pkcs12 -storepass "$KS_PASS" -alias noel >/dev/null 2>&1; then echo 'signing key ok'; else rm -f ks.p12; fi
+          fi
+          if [ ! -f ks.p12 ]; then echo 'NOTE= (temporary signature)' >> "$GITHUB_ENV"; echo '::warning::signing secrets missing or invalid'; fi
+          echo "run ${{ github.run_number }}" > build-log.txt
+          gradle assembleDebug --no-daemon --stacktrace >> build-log.txt 2>&1 || { tail -n 60 build-log.txt; exit 1; }
           cp app/build/outputs/apk/debug/app-debug.apk Noel-admin.apk
           cp client/build/outputs/apk/debug/client-debug.apk Noel-app.apk
         env:
           KS: ${{ secrets.KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.KEYSTORE_PASS }}
-      - run: gh release create "v${{ github.run_number }}" Noel-admin.apk Noel-app.apk --title "Noel ${{ github.run_number }}"
+      - name: Release
+        run: gh release create "v${{ github.run_number }}" Noel-admin.apk Noel-app.apk --title "Noel ${{ github.run_number }}$NOTE"
         env: { GH_TOKEN: "${{ github.token }}" }
+      - name: Save error log
+        if: failure()
+        run: |
+          grep -A15 -m1 'What went wrong' build-log.txt > err.txt || tail -n 40 build-log.txt > err.txt
+          (head -n1 build-log.txt; cat err.txt) > build-error.txt
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -f build-error.txt && git commit -m "build error ${{ github.run_number }}" && git push
