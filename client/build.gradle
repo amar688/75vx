@@ -1,8 +1,0 @@
-plugins { id 'com.android.application' }
-android {
-  namespace 'dev.vx75.noelapp'
-  compileSdk 34
-  defaultConfig { applicationId 'dev.vx75.noelapp'; minSdk 26; targetSdk 34; versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int); versionName '1.0' }
-  signingConfigs { debug { def f = rootProject.file('ks.p12'); if (f.exists()) { storeFile f; storeType 'pkcs12'; storePassword System.getenv('KS_PASS'); keyAlias 'noel'; keyPassword System.getenv('KS_PASS') } } }
-  sourceSets { main { res.srcDirs = ['../app/src/main/res'] } }
-}
