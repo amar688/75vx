@@ -1,9 +1,30 @@
-{
-  "items": [
-    { "id": "noel-store", "kind": "game", "name": "Noel Store", "type": 0, "icon": "https://github.com/amar688.png", "url": "https://discord.gg/DCPynhZCN" },
-    { "id": "noel-night", "kind": "game", "name": "سهرة مع الشباب", "type": 0, "icon": "https://github.com/amar688.png", "url": "" },
-    { "id": "noel-music", "kind": "app", "name": "موسيقى الليل", "type": 2, "icon": "https://github.com/amar688.png", "url": "" },
-    { "id": "noel-watch", "kind": "app", "name": "فيلم السهرة", "type": 3, "icon": "https://github.com/amar688.png", "url": "" },
-    { "id": "noel-compete", "kind": "game", "name": "بطولة Noel", "type": 5, "icon": "https://github.com/amar688.png", "url": "https://discord.gg/DCPynhZCN" }
-  ]
-}
+{"items":[
+{"id":"noel-store","kind":"game","name":"Noel Store","type":0,"icon":"https://github.com/amar688.png","url":"https://discord.gg/DCPynhZCN"},
+{"id":"pubg-mobile","kind":"game","name":"PUBG MOBILE","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"free-fire","kind":"game","name":"Free Fire","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"cod-mobile","kind":"game","name":"Call of Duty: Mobile","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"valorant","kind":"game","name":"VALORANT","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"fortnite","kind":"game","name":"Fortnite","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"minecraft","kind":"game","name":"Minecraft","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"roblox","kind":"game","name":"Roblox","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"gta-v","kind":"game","name":"Grand Theft Auto V","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"elden-ring","kind":"game","name":"ELDEN RING","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"ea-fc","kind":"game","name":"EA SPORTS FC","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"clash-royale","kind":"game","name":"Clash Royale","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"among-us","kind":"game","name":"Among Us","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"rank-valorant","kind":"game","name":"رانك فالورانت","type":5,"icon":"https://github.com/amar688.png","url":""},
+{"id":"rank-pubg","kind":"game","name":"رانك ببجي","type":5,"icon":"https://github.com/amar688.png","url":""},
+{"id":"noel-compete","kind":"game","name":"بطولة Noel","type":5,"icon":"https://github.com/amar688.png","url":"https://discord.gg/DCPynhZCN"},
+{"id":"music-night","kind":"app","name":"موسيقى الليل","type":2,"icon":"https://github.com/amar688.png","url":""},
+{"id":"quran","kind":"app","name":"القرآن الكريم","type":2,"icon":"https://github.com/amar688.png","url":""},
+{"id":"podcast","kind":"app","name":"بودكاست","type":2,"icon":"https://github.com/amar688.png","url":""},
+{"id":"movie","kind":"app","name":"فيلم السهرة","type":3,"icon":"https://github.com/amar688.png","url":""},
+{"id":"anime","kind":"app","name":"أنمي","type":3,"icon":"https://github.com/amar688.png","url":""},
+{"id":"series","kind":"app","name":"مسلسل","type":3,"icon":"https://github.com/amar688.png","url":""},
+{"id":"youtube","kind":"app","name":"YouTube","type":3,"icon":"https://github.com/amar688.png","url":""},
+{"id":"match","kind":"app","name":"مباراة اليوم","type":3,"icon":"https://github.com/amar688.png","url":""},
+{"id":"study","kind":"app","name":"أذاكر 📚","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"work","kind":"app","name":"مشغول بالشغل","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"sleep","kind":"app","name":"نايم 😴","type":0,"icon":"https://github.com/amar688.png","url":""},
+{"id":"coffee","kind":"app","name":"قهوة وروقان ☕","type":0,"icon":"https://github.com/amar688.png","url":""}
+]}
